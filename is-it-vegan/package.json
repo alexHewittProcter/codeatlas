@@ -9,9 +9,10 @@
     "build": "tsc && vite build",
     "preview": "vite preview --host",
     "icons": "node scripts/generate-icons.mjs",
-    "test": "tsx scripts/test-matcher.ts"
+    "test": "tsx scripts/test-matcher.ts && tsx scripts/test-verdict.ts"
   },
   "dependencies": {
+    "@zxing/browser": "^0.1.5",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "tesseract.js": "^5.1.1"

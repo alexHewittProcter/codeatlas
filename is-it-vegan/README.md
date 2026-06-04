@@ -9,12 +9,30 @@ and once a language has been downloaded it works **offline**.
 
 ## How it works
 
+Two scan modes:
+
+### 🏷️ Barcode (best for packaged products)
+
+1. Point the camera at the product barcode.
+2. The barcode is looked up on [Open Food Facts](https://world.openfoodfacts.org/)
+   — a free, crowd-sourced food database with **millions** of products.
+3. You get OFF's own vegan verdict instantly, plus the product name, brand and
+   any labels (Vegan, Organic, …). The ingredient list is also run through the
+   local matcher to highlight *which* ingredients are the problem.
+
+Barcode scanning uses [ZXing](https://github.com/zxing-js/library), so it works
+across browsers — including iOS Safari, where the native `BarcodeDetector`
+isn't available. The library is lazy-loaded so it doesn't slow the first load.
+
+### 📷 Ingredients (best for restaurants, fresh food, or products not in the database)
+
 1. Pick the language(s) on the label.
 2. Point the camera at the ingredients and tap **Scan** (or pick a photo).
 3. On-device OCR ([Tesseract.js](https://tesseract.js.org/)) reads the text.
 4. The text is checked against a multilingual database of non-vegan
    ingredients (`src/data/ingredients.ts`).
-5. You get a clear verdict:
+
+Either way you get a clear verdict:
    - 🚫 **Not vegan** — animal-derived ingredients found (milk, egg, gelatin,
      carmine, honey, …)
    - ⚠️ **Might not be vegan** — ambiguous ingredients to double-check
@@ -53,13 +71,17 @@ Pages). Because it's a PWA, opening the deployed URL on a phone lets you
 
 ```
 src/
-  data/ingredients.ts   # the multilingual non-vegan database (+ vegan exceptions)
-  lib/ocr.ts            # Tesseract.js wrapper
-  lib/matcher.ts        # text normalisation + matching logic
-  components/Scanner.tsx# camera capture (live preview + photo fallback)
-  components/Results.tsx# verdict + flagged ingredients
-  App.tsx               # glue
+  data/ingredients.ts       # the multilingual non-vegan database (+ vegan exceptions)
+  lib/ocr.ts                # Tesseract.js wrapper
+  lib/matcher.ts            # text normalisation + matching logic
+  lib/openFoodFacts.ts      # barcode → product lookup + vegan-status parsing
+  lib/verdict.ts            # unified verdict (OFF status + matcher) logic
+  components/Scanner.tsx    # OCR camera capture (live preview + photo fallback)
+  components/BarcodeScanner.tsx  # ZXing barcode capture
+  components/Results.tsx    # verdict + product header + flagged ingredients
+  App.tsx                   # mode switching + glue
 scripts/generate-icons.mjs  # regenerates the app icons (npm run icons)
+scripts/test-*.ts           # unit tests (npm test)
 ```
 
 ### Adding ingredients or languages
@@ -72,7 +94,6 @@ scripts/generate-icons.mjs  # regenerates the app icons (npm run icons)
 
 ## Roadmap ideas
 
-- Barcode lookup (Open Food Facts) as a second data source
 - Highlight the matched words on the scanned photo
 - User-editable "always avoid" list (allergens, palm oil, etc.)
 - More languages / non-Latin scripts (Greek, Cyrillic, Japanese, Chinese)

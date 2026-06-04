@@ -29,8 +29,40 @@ export interface Match {
   matchedText: string;
 }
 
-export interface ScanResult {
+/** Output of running the local ingredient matcher over some text. */
+export interface MatchResult {
   rawText: string;
   notVegan: Match[];
   maybe: Match[];
+}
+
+/** Open Food Facts' own vegan analysis for a product. */
+export type OffStatus = "vegan" | "non-vegan" | "maybe" | "unknown";
+
+export interface ProductInfo {
+  barcode: string;
+  name?: string;
+  brand?: string;
+  imageUrl?: string;
+  /** Open Food Facts' computed vegan status. */
+  offStatus: OffStatus;
+  /** Human-readable labels from OFF, e.g. "Vegan", "Organic". */
+  labels: string[];
+}
+
+/**
+ * A complete result shown to the user. Comes from either an OCR scan of an
+ * ingredients list, or a barcode lookup against Open Food Facts (which may
+ * also be run through the local matcher to highlight specific ingredients).
+ */
+export interface ScanResult extends MatchResult {
+  source: "ocr" | "barcode";
+  /** Present for barcode scans where the product was found. */
+  product?: ProductInfo;
+  /** The scanned barcode (whether or not a product was found). */
+  barcode?: string;
+  /** Barcode scanned but not in the Open Food Facts database. */
+  notFound?: boolean;
+  /** Couldn't reach Open Food Facts (e.g. offline). */
+  lookupError?: boolean;
 }

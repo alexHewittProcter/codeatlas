@@ -1,5 +1,5 @@
 import { INGREDIENTS, VEGAN_EXCEPTIONS } from "../data/ingredients";
-import type { Match, ScanResult } from "../types";
+import type { Match, MatchResult } from "../types";
 
 /**
  * Lower-case, strip diacritics, and collapse punctuation/whitespace to single
@@ -49,7 +49,7 @@ function overlapsException(start: number, end: number, ranges: Range[]): boolean
  * vegan phrase (e.g. "coconut milk", "milk thistle", "veggie"). Very short
  * terms are required to sit on a word boundary to avoid noise.
  */
-export function scan(rawText: string): ScanResult {
+export function scan(rawText: string): MatchResult {
   const text = normalize(rawText);
   const exceptions = exceptionRanges(text);
 

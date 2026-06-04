@@ -1,4 +1,5 @@
 import type { Category, ScanResult } from "../types";
+import { computeVerdict } from "../lib/verdict";
 
 const CATEGORY_EMOJI: Record<Category, string> = {
   dairy: "🥛",
@@ -16,33 +17,41 @@ interface Props {
 }
 
 export function Results({ result, onReset }: Props) {
-  const { notVegan, maybe, rawText } = result;
-  const clear = notVegan.length === 0 && maybe.length === 0;
+  const { notVegan, maybe, rawText, product, source, barcode } = result;
+  const verdict = computeVerdict(result);
 
   return (
     <div className="results">
-      {clear ? (
-        <div className="verdict ok">
-          <span className="big-emoji" aria-hidden>✅</span>
-          <h2>No non-vegan ingredients found</h2>
-          <p className="muted">
-            Nothing in our list turned up — but OCR isn't perfect. Give the
-            ingredients a quick read to be sure.
-          </p>
-        </div>
-      ) : notVegan.length > 0 ? (
-        <div className="verdict bad">
-          <span className="big-emoji" aria-hidden>🚫</span>
-          <h2>Not vegan</h2>
-          <p className="muted">We spotted animal-derived ingredients.</p>
-        </div>
-      ) : (
-        <div className="verdict warn">
-          <span className="big-emoji" aria-hidden>⚠️</span>
-          <h2>Might not be vegan</h2>
-          <p className="muted">Some ingredients could be animal-derived — check the brand.</p>
+      {product && (
+        <div className="product">
+          {product.imageUrl && (
+            <img src={product.imageUrl} alt="" className="product-img" />
+          )}
+          <div>
+            <strong className="product-name">
+              {product.name || "Unnamed product"}
+            </strong>
+            {product.brand && <p className="muted">{product.brand}</p>}
+            {product.labels.length > 0 && (
+              <div className="label-tags">
+                {product.labels.map((l) => (
+                  <span key={l} className="label-tag">
+                    {l}
+                  </span>
+                ))}
+              </div>
+            )}
+          </div>
         </div>
       )}
+
+      <div className={`verdict ${verdict.kind}`}>
+        <span className="big-emoji" aria-hidden>
+          {verdict.emoji}
+        </span>
+        <h2>{verdict.title}</h2>
+        <p className="muted">{verdict.subtitle}</p>
+      </div>
 
       {notVegan.length > 0 && (
         <section>
@@ -82,10 +91,17 @@ export function Results({ result, onReset }: Props) {
         </section>
       )}
 
-      <details className="raw">
-        <summary>Show scanned text</summary>
-        <pre>{rawText.trim() || "(no text detected)"}</pre>
-      </details>
+      {(rawText.trim() || (source === "barcode" && barcode)) && (
+        <details className="raw">
+          <summary>
+            {source === "barcode" ? "Ingredients & barcode" : "Show scanned text"}
+          </summary>
+          {source === "barcode" && barcode && (
+            <p className="muted small">Barcode: {barcode}</p>
+          )}
+          <pre>{rawText.trim() || "(no ingredient text available)"}</pre>
+        </details>
+      )}
 
       <button className="btn primary full" onClick={onReset}>
         Scan another
